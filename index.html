@@ -79,7 +79,6 @@
             overflow-x: hidden;
         }
 
-        /* Ambient glow orbs */
         body::before {
             content: '';
             position: fixed;
@@ -106,7 +105,6 @@
             z-index: 0;
         }
 
-        /* Glassmorphism card */
         .glass-card {
             background: rgba(255, 255, 255, 0.06);
             backdrop-filter: blur(28px);
@@ -129,7 +127,6 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
-        /* Input field styling */
         .amount-input {
             background: rgba(255, 255, 255, 0.08);
             border: 2px solid rgba(255, 255, 255, 0.18);
@@ -164,7 +161,6 @@
             animation: shake 0.5s ease-in-out;
         }
 
-        /* Button styles */
         .btn-calculate {
             background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #7c3aed 100%);
             border: none;
@@ -235,7 +231,6 @@
             transition: all 0.1s ease;
         }
 
-        /* Result row */
         .result-row {
             opacity: 0;
             transform: translateY(24px);
@@ -246,11 +241,11 @@
         }
 
         .result-row.revealed:nth-child(1) { animation-delay: 0s; }
-        .result-row.revealed:nth-child(2) { animation-delay: 0.1s; }
-        .result-row.revealed:nth-child(3) { animation-delay: 0.2s; }
-        .result-row.revealed:nth-child(4) { animation-delay: 0.3s; }
+        .result-row.revealed:nth-child(2) { animation-delay: 0.08s; }
+        .result-row.revealed:nth-child(3) { animation-delay: 0.16s; }
+        .result-row.revealed:nth-child(4) { animation-delay: 0.24s; }
+        .result-row.revealed:nth-child(5) { animation-delay: 0.32s; }
 
-        /* Error message */
         .error-msg {
             color: #fca5a5;
             font-size: 0.85rem;
@@ -268,14 +263,12 @@
             transform: translateY(0);
         }
 
-        /* Result divider */
         .result-divider {
             height: 1px;
             background: rgba(255, 255, 255, 0.12);
             margin: 8px 0;
         }
 
-        /* Receipt template - hidden off-screen */
         .receipt-container {
             position: fixed;
             left: -9999px;
@@ -288,7 +281,7 @@
             width: 440px;
             background: #ffffff;
             border-radius: 12px;
-            padding: 36px 32px 40px; 
+            padding: 36px 32px 40px;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             color: #1a1a2e;
             box-sizing: border-box;
@@ -328,7 +321,6 @@
             color: #1f2937;
         }
 
-        /* Styling for the beautiful Txn ID box in receipt */
         .receipt-txn-box {
             background: #f8fafc;
             border: 2px dashed #cbd5e1;
@@ -364,11 +356,11 @@
 
         .receipt-table th,
         .receipt-table td {
-            padding: 12px 14px; 
+            padding: 12px 14px;
             text-align: left;
             font-size: 0.88rem;
             border-bottom: 1px solid #e5e7eb;
-            line-height: 1.6; 
+            line-height: 1.6;
         }
 
         .receipt-table th {
@@ -394,6 +386,7 @@
 
         .receipt-table .row-npsb .amount-col { color: #dc2626; }
         .receipt-table .row-processing .amount-col { color: #ea580c; }
+        .receipt-table .row-charge .amount-col { color: #4338ca; }
         .receipt-table .row-send .amount-col { color: #1f2937; }
 
         .receipt-total-block {
@@ -411,7 +404,7 @@
             font-weight: 800;
             font-size: 1rem;
             color: #047857;
-            line-height: 1.5; 
+            line-height: 1.5;
         }
 
         .receipt-total-block .total-value {
@@ -427,13 +420,12 @@
             color: #9ca3af;
             font-weight: 500;
             padding-top: 14px;
-            padding-bottom: 12px; 
+            padding-bottom: 12px;
             border-top: 1px solid #e5e7eb;
             letter-spacing: 0.02em;
-            line-height: 1.5; 
+            line-height: 1.5;
         }
 
-        /* Toast / loading overlay */
         .loading-overlay {
             position: fixed;
             inset: 0;
@@ -478,7 +470,6 @@
             80% { transform: translateX(4px); }
         }
 
-        /* Scrollbar styling */
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
@@ -513,7 +504,7 @@
                 type="number"
                 id="amountInput"
                 class="amount-input pl-10"
-                placeholder="e.g., 5000"
+                placeholder="e.g., 1000"
                 inputmode="numeric"
                 min="1"
                 step="any"
@@ -521,6 +512,27 @@
                 >
             </div>
             <p class="error-msg" id="errorMsg"></p>
+        </div>
+
+        <!-- MFS Added Charge Input -->
+        <div class="mb-5">
+            <label for="mfsAddedChargeInput" class="block text-white/70 text-sm font-semibold mb-2 tracking-wide">
+                MFS Added Charge (Optional)
+            </label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 font-bold text-lg select-none pointer-events-none">৳</span>
+                <input
+                type="number"
+                id="mfsAddedChargeInput"
+                class="amount-input pl-10"
+                placeholder="e.g., 10"
+                inputmode="numeric"
+                min="0"
+                step="any"
+                autocomplete="off"
+                >
+            </div>
+            <p class="error-msg" id="mfsChargeError"></p>
         </div>
 
         <!-- Calculate button -->
@@ -553,21 +565,31 @@
             </div>
             <div class="result-divider"></div>
 
-            <!-- Row 3: Amount to be Sent -->
+            <!-- Row 3: MFS Added Charge -->
+            <div class="result-row flex justify-between items-center py-3 px-1" id="resultRowCharge">
+                <div>
+                    <span class="text-white/80 text-sm font-semibold">MFS Added Charge</span>
+                    <p class="text-white/40 text-xs mt-0.5">MFS added charge</p>
+                </div>
+                <span class="font-mono font-bold text-lg text-indigo-300" id="mfsAddedChargeDisplay">—</span>
+            </div>
+            <div class="result-divider"></div>
+
+            <!-- Row 4: Amount to be Sent (after deductions) -->
             <div class="result-row flex justify-between items-center py-3 px-1" id="resultRow3">
                 <div>
                     <span class="text-white/80 text-sm font-semibold">Amount to be Sent</span>
-                    <p class="text-white/40 text-xs mt-0.5">Original sending amount</p>
+                    <p class="text-white/40 text-xs mt-0.5">After deducting all charges</p>
                 </div>
                 <span class="font-mono font-bold text-lg text-white" id="sendAmountDisplay">—</span>
             </div>
             <div class="result-divider"></div>
 
-            <!-- Row 4: Total Amount Required -->
+            <!-- Row 5: Total Amount Required -->
             <div class="result-row flex justify-between items-center py-3 px-1 bg-emerald-500/10 rounded-xl border border-emerald-400/25 -mx-1 px-3" id="resultRow4">
                 <div>
                     <span class="text-emerald-300 text-sm font-bold">Total Amount Required</span>
-                    <p class="text-emerald-500/60 text-xs mt-0.5 font-medium">Total amount including all charges</p>
+                    <p class="text-emerald-500/60 text-xs mt-0.5 font-medium">Original amount you entered</p>
                 </div>
                 <span class="font-mono font-extrabold text-2xl sm:text-3xl text-emerald-300 tracking-tight" id="totalRequiredDisplay">—</span>
             </div>
@@ -610,7 +632,7 @@
                 <div>Time: <span id="receiptTime">—</span></div>
             </div>
 
-            <!-- Beautiful Transaction ID Box -->
+            <!-- Transaction ID Box -->
             <div class="receipt-txn-box">
                 <span class="receipt-txn-label">Transaction ID</span>
                 <span class="receipt-txn-value" id="receiptTxnId">—</span>
@@ -633,6 +655,10 @@
                         <td class="desc-col">Processing &nbsp;Fee (0.50%)</td>
                         <td class="amount-col" id="receiptProcessing">—</td>
                     </tr>
+                    <tr class="row-charge">
+                        <td class="desc-col">MFS Added Charge</td>
+                        <td class="amount-col" id="receiptMfsAddedCharge">—</td>
+                    </tr>
                     <tr class="row-send">
                         <td class="desc-col">Amount to be Sent</td>
                         <td class="amount-col" id="receiptSend">—</td>
@@ -640,7 +666,7 @@
                 </tbody>
             </table>
 
-            <!-- Total block (Notice the &nbsp; used here) -->
+            <!-- Total block -->
             <div class="receipt-total-block">
                 <span class="total-label">Total &nbsp;Amount</span>
                 <span class="total-value" id="receiptTotal">—</span>
@@ -660,12 +686,14 @@
 
         // DOM elements
         const amountInput = document.getElementById('amountInput');
+        const mfsAddedChargeInput = document.getElementById('mfsAddedChargeInput');
         const calculateBtn = document.getElementById('calculateBtn');
         const errorMsg = document.getElementById('errorMsg');
-        
+        const mfsChargeError = document.getElementById('mfsChargeError');
+
         const resultsContainer = document.getElementById('resultsContainer');
         const downloadSection = document.getElementById('downloadSection');
-        
+
         const txnIdInput = document.getElementById('txnIdInput');
         const txnErrorMsg = document.getElementById('txnErrorMsg');
         const downloadBtn = document.getElementById('downloadBtn');
@@ -675,11 +703,13 @@
         // Result display elements
         const npsbFeeDisplay = document.getElementById('npsbFeeDisplay');
         const processingFeeDisplay = document.getElementById('processingFeeDisplay');
+        const mfsAddedChargeDisplay = document.getElementById('mfsAddedChargeDisplay');
         const sendAmountDisplay = document.getElementById('sendAmountDisplay');
         const totalRequiredDisplay = document.getElementById('totalRequiredDisplay');
         const resultRows = [
             document.getElementById('resultRow1'),
             document.getElementById('resultRow2'),
+            document.getElementById('resultRowCharge'),
             document.getElementById('resultRow3'),
             document.getElementById('resultRow4'),
         ];
@@ -690,19 +720,14 @@
         const receiptTxnId = document.getElementById('receiptTxnId');
         const receiptNpsb = document.getElementById('receiptNpsb');
         const receiptProcessing = document.getElementById('receiptProcessing');
+        const receiptMfsAddedCharge = document.getElementById('receiptMfsAddedCharge');
         const receiptSend = document.getElementById('receiptSend');
         const receiptTotal = document.getElementById('receiptTotal');
 
-        /**
-         * Format a number as BDT currency string with 2 decimal places
-         */
         function formatBDT(value) {
             return parseFloat(value).toFixed(2);
         }
 
-        /**
-         * Format number with comma separators for display
-         */
         function formatWithCommas(value) {
             const num = parseFloat(value);
             if (isNaN(num)) return '—';
@@ -711,9 +736,6 @@
             return parts.join('.');
         }
 
-        /**
-         * Get formatted date string (e.g., "07 Aug 2026")
-         */
         function getFormattedDate() {
             const now = new Date();
             const day = String(now.getDate()).padStart(2, '0');
@@ -723,9 +745,6 @@
             return `${day} ${month} ${year}`;
         }
 
-        /**
-         * Get formatted time string (e.g., "03:45:30 PM")
-         */
         function getFormattedTime() {
             const now = new Date();
             let hours = now.getHours();
@@ -738,30 +757,36 @@
             return `${hours}:${minutes}:${seconds}   ${ampm}`;
         }
 
-        /**
-         * Clear amount error state
-         */
-        function clearError() {
+        function clearAmountError() {
             amountInput.classList.remove('error');
             errorMsg.classList.remove('visible');
             errorMsg.textContent = '';
         }
 
-        /**
-         * Show amount error
-         */
-        function showError(message) {
+        function clearMfsChargeError() {
+            mfsAddedChargeInput.classList.remove('error');
+            mfsChargeError.classList.remove('visible');
+            mfsChargeError.textContent = '';
+        }
+
+        function showAmountError(message) {
             amountInput.classList.add('error');
             errorMsg.textContent = message;
             errorMsg.classList.add('visible');
             amountInput.style.animation = 'none';
-            amountInput.offsetHeight; 
+            amountInput.offsetHeight;
             amountInput.style.animation = 'shake 0.5s ease-in-out';
         }
 
-        /**
-         * Hide results
-         */
+        function showMfsChargeError(message) {
+            mfsAddedChargeInput.classList.add('error');
+            mfsChargeError.textContent = message;
+            mfsChargeError.classList.add('visible');
+            mfsAddedChargeInput.style.animation = 'none';
+            mfsAddedChargeInput.offsetHeight;
+            mfsAddedChargeInput.style.animation = 'shake 0.5s ease-in-out';
+        }
+
         function hideResults() {
             isResultsVisible = false;
             resultsContainer.classList.add('hidden');
@@ -769,22 +794,14 @@
             resultRows.forEach(row => row.classList.remove('revealed'));
         }
 
-        /**
-         * Show results with animation
-         */
         function revealResults() {
             isResultsVisible = true;
             resultsContainer.classList.remove('hidden');
-            
-            // Show the download section which includes the Txn ID input
             downloadSection.style.display = 'flex';
-            
-            // Reset Txn ID field for a fresh calculation
             txnIdInput.value = '';
             txnIdInput.classList.remove('error');
             txnErrorMsg.classList.remove('visible');
 
-            // Trigger staggered animations
             requestAnimationFrame(() => {
                 resultRows.forEach((row, index) => {
                     row.classList.remove('revealed');
@@ -795,9 +812,6 @@
             });
         }
 
-        /**
-         * Update receipt template with calculation data
-         */
         function updateReceipt(txnId) {
             if (!currentCalculation) return;
 
@@ -807,20 +821,20 @@
             receiptTxnId.textContent = txnId ? txnId : '—';
             receiptNpsb.textContent = formatBDT(calc.npsbFee) + ' BDT';
             receiptProcessing.textContent = formatBDT(calc.processingFee) + ' BDT';
-            receiptSend.textContent = formatBDT(calc.sendAmount) + ' BDT';
+            receiptMfsAddedCharge.textContent = formatBDT(calc.mfsAddedCharge) + ' BDT';
+            receiptSend.textContent = formatBDT(calc.amountToBeSent) + ' BDT';
             receiptTotal.textContent = formatBDT(calc.totalRequired) + ' BDT';
         }
 
-        /**
-         * Main calculation handler
-         */
         function handleCalculate() {
-            clearError();
+            clearAmountError();
+            clearMfsChargeError();
 
             const rawValue = amountInput.value.trim();
+            const rawMfsCharge = mfsAddedChargeInput.value.trim();
 
             if (rawValue === '') {
-                showError('Please enter the amount');
+                showAmountError('Please enter the amount');
                 hideResults();
                 return;
             }
@@ -828,54 +842,81 @@
             const amount = parseFloat(rawValue);
 
             if (isNaN(amount)) {
-                showError('Please enter a valid number');
+                showAmountError('Please enter a valid number');
                 hideResults();
                 return;
             }
 
             if (amount < 0) {
-                showError('Amount cannot be negative');
+                showAmountError('Amount cannot be negative');
                 hideResults();
                 return;
             }
 
             if (amount === 0) {
-                showError('Amount cannot be zero');
+                showAmountError('Amount cannot be zero');
                 hideResults();
                 return;
             }
 
             if (amount > 999999999) {
-                showError('Please enter an amount less than 999,999,999');
+                showAmountError('Please enter an amount less than 999,999,999');
                 hideResults();
                 return;
             }
 
-            // Perform calculations
-            const npsbFee = (amount / 1000) * 8.50;
-            const processingFee = amount * 0.005;
-            const sendAmount = amount;
-            const totalRequired = amount + npsbFee + processingFee;
+            let mfsAddedCharge = 0;
+            if (rawMfsCharge !== '') {
+                mfsAddedCharge = parseFloat(rawMfsCharge);
+                if (isNaN(mfsAddedCharge)) {
+                    showMfsChargeError('Invalid charge amount');
+                    hideResults();
+                    return;
+                }
+                if (mfsAddedCharge < 0) {
+                    showMfsChargeError('Charge cannot be negative');
+                    hideResults();
+                    return;
+                }
+                if (mfsAddedCharge > 999999999) {
+                    showMfsChargeError('Charge too large');
+                    hideResults();
+                    return;
+                }
+            }
 
-            // Store calculation
+            // Calculations: charges deducted from principal
+            const npsbFee = (amount / 1000) * 8.50;
+            const processingFee = amount * 0.005;  // 0.5%
+            const totalCharges = npsbFee + processingFee + mfsAddedCharge;
+
+            if (totalCharges > amount) {
+                showAmountError('Charges exceed the entered amount');
+                hideResults();
+                return;
+            }
+
+            const amountToBeSent = amount - totalCharges;
+            const totalRequired = amount;
+
             currentCalculation = {
                 npsbFee,
                 processingFee,
-                sendAmount,
+                mfsAddedCharge,
+                amountToBeSent,
                 totalRequired,
                 inputAmount: amount,
             };
 
-            // Update display
+            // Update UI
             npsbFeeDisplay.textContent = '৳ ' + formatWithCommas(npsbFee);
             processingFeeDisplay.textContent = '৳ ' + formatWithCommas(processingFee);
-            sendAmountDisplay.textContent = '৳ ' + formatWithCommas(sendAmount);
+            mfsAddedChargeDisplay.textContent = '৳ ' + formatWithCommas(mfsAddedCharge);
+            sendAmountDisplay.textContent = '৳ ' + formatWithCommas(amountToBeSent);
             totalRequiredDisplay.textContent = '৳ ' + formatWithCommas(totalRequired);
 
-            // Reveal results & Txn ID input box
             revealResults();
 
-            // Scroll results into view on mobile
             if (window.innerWidth < 640) {
                 setTimeout(() => {
                     totalRequiredDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -883,48 +924,37 @@
             }
         }
 
-        /**
-         * Handle download button click (Validates Txn ID first)
-         */
         async function handleDownload() {
             if (!currentCalculation) {
                 alert('Please perform a calculation first.');
                 return;
             }
 
-            // Validating Txn ID Input
             const userTxnId = txnIdInput.value.trim().toUpperCase();
-            
+
             if (userTxnId === '') {
                 txnIdInput.classList.add('error');
                 txnErrorMsg.textContent = 'Transaction ID is required to download statement';
                 txnErrorMsg.classList.add('visible');
                 txnIdInput.focus();
-                
-                // Shake animation for Txn input
                 txnIdInput.style.animation = 'none';
-                txnIdInput.offsetHeight; 
+                txnIdInput.offsetHeight;
                 txnIdInput.style.animation = 'shake 0.5s ease-in-out';
                 return;
             }
 
-            // Remove errors if valid
             txnIdInput.classList.remove('error');
             txnErrorMsg.classList.remove('visible');
 
-            // Update receipt with current Date/Time & user's Txn ID
             updateReceipt(userTxnId);
 
-            // Show loading overlay
             loadingOverlay.classList.add('active');
             downloadBtn.disabled = true;
             downloadBtn.textContent = 'Generating...';
 
             try {
-                // Small delay to ensure DOM is fully ready
                 await new Promise(resolve => setTimeout(resolve, 150));
 
-                // Capture receipt at 2.5x scale
                 const canvas = await html2canvas(receiptContainer.querySelector('.receipt'), {
                     scale: 2.5,
                     useCORS: true,
@@ -933,22 +963,19 @@
                     logging: false,
                 });
 
-                // Convert to blob for download
                 const blob = await new Promise(resolve => {
                     canvas.toBlob(resolve, 'image/png', 1.0);
                 });
 
-                // Create download link
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `MFS-NPSB-Statement-${userTxnId}.png`; // Filename uses Txn ID
+                link.download = `MFS-NPSB-Statement-${userTxnId}.png`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
                 URL.revokeObjectURL(url);
 
-                // Brief success feedback
                 downloadBtn.textContent = '✓ Downloaded!';
                 setTimeout(() => {
                     downloadBtn.innerHTML = `
@@ -971,11 +998,12 @@
             }
         }
 
-        /**
-         * Clear errors on inputs when typing
-         */
         amountInput.addEventListener('input', function() {
-            if (amountInput.classList.contains('error')) clearError();
+            if (amountInput.classList.contains('error')) clearAmountError();
+        });
+
+        mfsAddedChargeInput.addEventListener('input', function() {
+            if (mfsAddedChargeInput.classList.contains('error')) clearMfsChargeError();
         });
 
         txnIdInput.addEventListener('input', function() {
@@ -985,9 +1013,6 @@
             }
         });
 
-        /**
-         * Handle Enter key on amount input
-         */
         amountInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
@@ -995,16 +1020,19 @@
             }
         });
 
-        /**
-         * Handle Enter key on Txn ID input
-         */
+        mfsAddedChargeInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleCalculate();
+            }
+        });
+
         txnIdInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 handleDownload();
             }
         });
-
     </script>
 </body>
 </html>
